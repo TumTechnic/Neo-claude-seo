@@ -1,0 +1,15 @@
+{
+  "name": "neo-claude-seo",
+  "displayName": "Neo claude-seo",
+  "version": "1.0.0",
+  "description": "Neo (full Antigravity support): Universal multi-agent SEO & GEO/AEO suite — 29 skills, 20 specialist subagents, deterministic HTML/schema/sitemap/agentic checks, and native Antigravity hooks.",
+  "disabled": true,
+  "suggestedPrompts": [
+    "Run a full multi-agent SEO and GEO/AEO audit on https://example.com and produce a prioritized action plan.",
+    "Audit technical SEO, Core Web Vitals (LCP, INP, CLS), robots.txt, sitemaps, and JSON-LD schema on https://example.com.",
+    "Evaluate AI search readiness (llms.txt, citability, agentic browsing, WebMCP) and generate a ready-to-paste fix kit for https://example.com."
+  ],
+  "author": "Neo Antigravity Ports (based on AgriciDaniel/claude-seo)",
+  "repository": "https://github.com/TumTechnic/Neo-claude-seo",
+  "homepage": "https://github.com/TumTechnic/Neo-claude-seo"
+}

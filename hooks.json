@@ -1,0 +1,30 @@
+{
+  "neo-seo-pretool-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "read_file|write_file|edit_file|run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python scripts/neo_pretool_guard.py",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  },
+  "neo-seo-schema-validator": {
+    "PostToolUse": [
+      {
+        "matcher": "edit_file|write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python scripts/neo_validate_schema_hook.py",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}
