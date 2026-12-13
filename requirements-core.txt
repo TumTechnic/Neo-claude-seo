@@ -1,0 +1,8 @@
+# Core lightweight dependencies for deterministic HTML, SEO, schema, and SSRF checks
+beautifulsoup4>=4.12.0,<5.0.0
+requests>=2.32.0,<3.0.0
+lxml>=5.0.0,<7.0.0
+lxml_html_clean>=0.4.0,<1.0.0
+idna>=3.10,<4.0.0
+urllib3>=2.2.0,<3.0.0
+openpyxl>=3.1.5,<4.0.0

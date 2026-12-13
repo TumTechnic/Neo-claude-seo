@@ -14,6 +14,7 @@ and Linux.
 from __future__ import annotations
 
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -35,6 +36,52 @@ def _configure_utf8() -> None:
                 reconfigure(encoding="utf-8", errors="replace")
             except Exception:
                 pass
+
+
+def _resolve_python() -> str:
+    """Prefer a plugin-local or PLUGIN_DATA virtualenv when available."""
+    candidates: list[Path] = []
+    plugin_data = os.environ.get("PLUGIN_DATA")
+    if plugin_data:
+        candidates.append(Path(plugin_data) / "venv")
+    candidates.append(PLUGIN_ROOT / ".venv")
+    rel = Path("Scripts/python.exe") if os.name == "nt" else Path("bin/python")
+    for venv_dir in candidates:
+        py = venv_dir / rel
+        if py.is_file():
+            return str(py)
+    return sys.executable
+
+
+def _run_setup(full: bool = False) -> int:
+    """Create plugin-local .venv and install core (or full) SEO dependencies."""
+    venv_dir = PLUGIN_ROOT / ".venv"
+    req_file = PLUGIN_ROOT / ("requirements.txt" if full else "requirements-core.txt")
+    if not req_file.is_file():
+        req_file = PLUGIN_ROOT / "requirements.txt"
+    if not req_file.is_file():
+        print(f"Error: requirements file not found in {PLUGIN_ROOT}", file=sys.stderr)
+        return 2
+
+    uv = shutil.which("uv")
+    if uv:
+        if not venv_dir.is_dir():
+            r = subprocess.run([uv, "venv", str(venv_dir)], cwd=str(PLUGIN_ROOT))
+            if r.returncode != 0:
+                return int(r.returncode)
+        rel = Path("Scripts/python.exe") if os.name == "nt" else Path("bin/python")
+        venv_py = venv_dir / rel
+        r = subprocess.run([uv, "pip", "install", "--python", str(venv_py), "-r", str(req_file)], cwd=str(PLUGIN_ROOT))
+        return int(r.returncode)
+
+    if not venv_dir.is_dir():
+        r = subprocess.run([sys.executable, "-m", "venv", str(venv_dir)], cwd=str(PLUGIN_ROOT))
+        if r.returncode != 0:
+            return int(r.returncode)
+    rel = Path("Scripts/python.exe") if os.name == "nt" else Path("bin/python")
+    venv_py = venv_dir / rel
+    r = subprocess.run([str(venv_py), "-m", "pip", "install", "-r", str(req_file)], cwd=str(PLUGIN_ROOT))
+    return int(r.returncode)
 
 
 def _available_scripts() -> list[str]:
@@ -71,9 +118,13 @@ def main(argv: list[str] | None = None) -> int:
             "Usage:\n"
             "  python scripts/neo_seo_run.py <script_name.py> [args...]\n"
             "  python scripts/neo_seo_run.py --list\n"
+            "  python scripts/neo_seo_run.py --setup [--full]\n"
             "  python scripts/neo_seo_run.py doctor --json"
         )
         return 0
+
+    if args[0] == "--setup":
+        return _run_setup(full="--full" in args[1:])
 
     if args[0] == "--list":
         for name in _available_scripts():
@@ -105,7 +156,8 @@ def main(argv: list[str] | None = None) -> int:
         f"{scripts_str}{os.pathsep}{existing_pp}" if existing_pp else scripts_str
     )
 
-    completed = subprocess.run([sys.executable, str(target), *script_args], env=env)
+    python_exe = _resolve_python()
+    completed = subprocess.run([python_exe, str(target), *script_args], env=env)
     return int(completed.returncode)
 
 
